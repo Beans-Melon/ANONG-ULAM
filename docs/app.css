@@ -2,17 +2,47 @@
 
 .theme-control { gap: 8px; }
 .app-settings { position: relative; }
-.app-settings summary { cursor: pointer; padding: 8px 4px; }
-.app-settings a {
-  position: absolute;
-  z-index: 10;
-  inset-inline-end: 0;
-  min-width: max-content;
-  padding: 10px 14px;
-  border: 1px solid GrayText;
+.app-settings summary {
+  padding: 10px 13px;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: Canvas;
-  color: CanvasText;
-  color-scheme: light;
+  color: var(--green);
+  cursor: pointer;
+  font: 700 13px/1.25 "DM Sans", sans-serif;
+  white-space: nowrap;
 }
-[data-theme="dark"] .app-settings a { color-scheme: dark; }
+.app-settings summary:hover,
+.app-settings[open] summary { border-color: var(--green); }
+.settings-panel {
+  position: absolute;
+  z-index: 20;
+  inset-inline-end: 0;
+  top: calc(100% + 8px);
+  width: 190px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--cream);
+  color: var(--dark);
+  box-shadow: 0 8px 22px #0002;
+  font: 600 13px/1.4 "DM Sans", sans-serif;
+}
+.app-settings .theme-toggle,
+.settings-panel a {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 9px;
+  gap: 8px;
+  border-radius: 6px;
+  color: var(--green);
+  font: inherit;
+  text-decoration: none;
+}
+.app-settings .theme-toggle:hover,
+.settings-panel a:hover { background: var(--line); }
+.app-settings .theme-toggle > span:not(.theme-track) { display: inline; }
+.app-settings .theme-track { margin-inline-start: auto; flex-shrink: 0; }
+.app-settings .theme-error { position: static; width: auto; padding: 8px; }
+
