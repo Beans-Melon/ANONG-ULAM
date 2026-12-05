@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="Find Filipino dishes, plan your meals, and build a grocery list with Anong Ulam.">
+    <title>Anong Ulam | Filipino Meal Planner</title>
+    <script>
+      let theme;
+      try {
+        theme = localStorage.getItem("anong-ulam-theme");
+      } catch {}
+      document.documentElement.dataset.theme =
+        theme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    </script>
+    <link rel="stylesheet" href="./app.css">
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <noscript>Enable JavaScript to browse recipes and plan meals with Anong Ulam.</noscript>
+    <div id="root"></div>
+  </body>
+</html>
