@@ -28,6 +28,7 @@
   font: 600 13px/1.4 "DM Sans", sans-serif;
 }
 .app-settings .theme-toggle,
+.app-settings .shuffle-dishes,
 .settings-panel a {
   display: flex;
   align-items: center;
@@ -41,6 +42,7 @@
   text-decoration: none;
 }
 .app-settings .theme-toggle:hover,
+.app-settings .shuffle-dishes:hover,
 .settings-panel a:hover { background: var(--line); }
 .app-settings .theme-toggle > span:not(.theme-track) { display: inline; }
 .app-settings .theme-track { margin-inline-start: auto; flex-shrink: 0; }
