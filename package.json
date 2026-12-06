@@ -1,0 +1,12 @@
+{
+  "name": "anong-ulam",
+  "version": "0.10.5",
+  "private": true,
+  "description": "Anong Ulam — Filipino dish browser, meal planner, and grocery list app",
+  "scripts": {
+    "dev": "python3 -m http.server 8000 --directory docs",
+    "lint:js": "node --check docs/updater.js && node --check docs/enhancements.js && node --check docs/sw.js && node --check docs/app.js",
+    "test": "node tests/run-tests.js",
+    "verify": "npm run lint:js && npm test"
+  }
+}
