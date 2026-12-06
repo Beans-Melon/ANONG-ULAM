@@ -1,0 +1,20 @@
+{
+  "name": "Anong Ulam | Filipino Meal Planner",
+  "short_name": "Anong Ulam",
+  "description": "Find Filipino dishes, plan your meals, and build a grocery list with Anong Ulam.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e1014",
+  "theme_color": "#0e1014",
+  "orientation": "portrait-primary",
+  "categories": ["food", "lifestyle", "utilities"],
+  "icons": [
+    {
+      "src": "./food/ai-dish-1.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    }
+  ]
+}

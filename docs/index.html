@@ -13,9 +13,19 @@
       document.documentElement.dataset.theme =
         theme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
     </script>
-    <link rel="stylesheet" href="./app.css?v=5">
+    <meta name="theme-color" content="#0e1014">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="stylesheet" href="./app.css?v=6">
     <script defer src="./updater.js?v=1"></script>
+    <script defer src="./enhancements.js?v=1"></script>
     <script defer src="./app.js?v=7"></script>
+    <script>
+      if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+    </script>
   </head>
   <body>
     <noscript>Enable JavaScript to browse recipes and plan meals with Anong Ulam.</noscript>

@@ -1,0 +1,25 @@
+# Compiled Android binaries (distribute via GitHub Releases, not Git)
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Gradle / Android build artifacts
+.gradle/
+.kotlin/
+build/
+*/build/
+local.properties
+*.jks
+*.keystore
+
+# Node / Web
+node_modules/
+dist/
+.vite/
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
