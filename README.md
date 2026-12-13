@@ -24,7 +24,7 @@
 
 ### Paano kung wala pang maisip na ulam?
 
-Para sa isang suggestion, i-tap ang **Surprise me with a dish**. Para sa buong linggo, burahin muna ang search para mas maraming pagpipilian. Buksan ang **Weekly Plan** at piliin ang **Auto-fill Week** para sa almusal, tanghalian at hapunan.
+Para sa isang suggestion, i-tap ang **Surprise me with a dish**. Para sa buong linggo, burahin muna ang search para mas maraming pagpipilian. Buksan ang **Meal tools** sa ilalim ng featured dish, piliin ang **Weekly Plan** at piliin ang **Auto-fill Week** para sa almusal, tanghalian at hapunan.
 
 > **Tip:** Suggestions lang ang nasa Weekly Plan. Para maisama sa grocery list, buksan ang bawat napiling recipe at i-tap ang **Add to meal plan**.
 

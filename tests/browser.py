@@ -50,6 +50,10 @@ with sync_playwright() as p:
   t.get_by_label('Close grocery list').click();sel.select_option('PH');t.reload();cart.click();assert price.input_value()=='205'
   t.get_by_label('Close grocery list').click();t.locator('input[placeholder*=Search]').first.fill('Chicken Adobo');t.get_by_role('button',name='View Chicken Adobo',exact=True).wait_for();visible=set(t.locator('article.card .card-title').all_inner_texts())
   assert 'Chicken Adobo' in visible
+  tools=t.locator('.au-tools')
+  assert not t.locator('#au-toolkit').is_visible()
+  tools.locator('summary').click()
+  assert t.locator('#au-toolkit').evaluate("el=>getComputedStyle(el).position")=='static'
   t.get_by_text('Weekly Plan',exact=True).click()
   t.get_by_text('Auto-fill Week').click()
   planned=t.locator('#au-toolkit-dialog .au-slot em').all_inner_texts()

@@ -132,21 +132,10 @@
   font: 500 11.5px/1.35 "DM Sans", sans-serif;
   color: #fca5a5;
 }
-.au-toolkit {
-  position: fixed;
-  z-index: 40;
-  inset-inline-end: 16px;
-  inset-block-end: 16px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 6px;
-  border: 1px solid #262b35;
-  border-radius: 999px;
-  background: rgba(14, 16, 20, 0.94);
-  backdrop-filter: blur(8px);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-}
+.au-tools { margin: 12px 0; }
+.au-tools summary { cursor: pointer; font-weight: 600; padding: 12px 0; width: fit-content; }
+.au-toolkit { display: flex; gap: 8px; flex-wrap: wrap; }
+.au-toolkit .au-pill { min-height: 44px; }
 .au-pill {
   padding: 6px 11px;
   border: 1px solid #2e3440;
@@ -220,11 +209,7 @@
 
 .country select { width: 78px; text-overflow: clip; }
 .country select:focus { outline: 2px solid #c69543; }
-.au-toolkit { max-width: calc(100vw - 24px); inset-inline-end: 12px; border-radius: 20px; justify-content: center; }
 @media(max-width:600px) {
-  .au-toolkit { inset-inline: 8px; max-width: none; gap: 3px; padding: 5px; bottom: calc(8px + env(safe-area-inset-bottom)); }
-  .au-toolkit .au-pill { font-size: 11px; padding: 9px 6px; }
-  body { padding-bottom: 92px; }
   .country select { width: 64px; }
 }
 .country select { font-variant-numeric: tabular-nums; }

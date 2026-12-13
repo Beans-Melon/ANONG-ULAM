@@ -151,7 +151,15 @@
     const dialog = document.createElement("dialog");
     dialog.id = "au-toolkit-dialog";
     dialog.className = "au-dialog";
-    document.body.appendChild(bar);
+    const tools = document.createElement("details");
+    tools.className = "au-tools";
+    const summary = document.createElement("summary");
+    summary.textContent = "Meal tools";
+    tools.append(summary, bar);
+    function attachTools() {
+      if (!tools.isConnected) document.querySelector("main .hero")?.after(tools);
+    }
+    attachTools();
     document.body.appendChild(dialog);
 
     function showToast(msg) {
@@ -302,6 +310,7 @@
     // Observe DOM for lazy image attributes and re-applying active filters
     applyLazyImages(document);
     const observer = new MutationObserver(() => {
+      attachTools();
       applyLazyImages(document);
       if (filterPorkFree || filterQuick) applyCardFilters();
     });
