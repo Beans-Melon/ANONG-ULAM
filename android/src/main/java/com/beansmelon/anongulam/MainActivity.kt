@@ -11,7 +11,6 @@ import androidx.webkit.WebViewAssetLoader
 
 /**
  * Hosts the Anong Ulam web bundle from app assets on https://appassets.androidplatform.net/
- * and binds the native zero-redirection updater bridge.
  */
 class MainActivity : ComponentActivity() {
 
@@ -28,9 +27,11 @@ class MainActivity : ComponentActivity() {
         webView = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
-            settings.databaseEnabled = true
-            addJavascriptInterface(AnongUlamNativeUpdater(this@MainActivity), "AnongUlamNativeUpdater")
+            settings.allowFileAccess = false
+            settings.allowContentAccess = false
             webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
+                    request.url.host != "appassets.androidplatform.net" || request.url.scheme != "https"
                 override fun shouldInterceptRequest(
                     view: WebView,
                     request: WebResourceRequest
