@@ -22,6 +22,11 @@ with sync_playwright() as p:
   t.get_by_label('Close grocery list').click()
   sel.select_option('QA');cart.click();assert price.input_value()=='27'
   t.get_by_label('Close grocery list').click();sel.select_option('PH');t.reload();cart.click();assert price.input_value()=='205'
-  t.get_by_label('Close grocery list').click();t.get_by_text('Weekly Plan',exact=True).click();t.get_by_text('Auto-fill Week').click();assert 'Chicken Adobo' in t.locator('#au-toolkit-dialog').inner_text()
+  t.get_by_label('Close grocery list').click();t.locator('input[placeholder*=Search]').first.fill('Chicken Adobo');t.get_by_role('button',name='View Chicken Adobo',exact=True).wait_for();visible=set(t.locator('article.card .card-title').all_inner_texts())
+  assert 'Chicken Adobo' in visible
+  t.get_by_text('Weekly Plan',exact=True).click()
+  t.get_by_text('Auto-fill Week').click()
+  planned=t.locator('#au-toolkit-dialog .au-slot em').all_inner_texts()
+  assert len(planned)==21 and set(planned)<=visible, (visible,planned)
   t.keyboard.press('Escape');t.wait_for_function("!!navigator.serviceWorker.controller");ctx.set_offline(True);t.reload();t.wait_for_selector('article.card');assert not errs,errs
   print(width,'PASS')
