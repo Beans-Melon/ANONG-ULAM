@@ -1,0 +1,65 @@
+name: Verify Anong Ulam
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  web:
+    timeout-minutes: 8
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run verify
+      - name: Browser regressions
+        run: |
+          pip install playwright==1.51.0
+          python -m http.server 8766 --bind 127.0.0.1 --directory docs >/tmp/ulam-http.log 2>&1 &
+          python -u tests/browser.py
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle :android:assembleDebug :android:assembleDebugAndroidTest
+      - name: Enable hardware acceleration on the ephemeral runner
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          script: gradle :android:connectedDebugAndroidTest
+  web-release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [web, android]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish the verified web bundle without replacing the signed Android download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(node -p 'require("./package.json").version')"
+          [[ "$tag" == "v0.11.0" ]] || exit 0
+          gh release view "$tag" >/dev/null 2>&1 && exit 0
+          zip -qr "anong-ulam-web-$tag.zip" docs
+          sha256sum "anong-ulam-web-$tag.zip" > SHA256SUMS
+          gh release create "$tag" --target "$GITHUB_SHA" --latest=false --title "Anong Ulam $tag · Web" --notes-file RELEASE.md "anong-ulam-web-$tag.zip" SHA256SUMS

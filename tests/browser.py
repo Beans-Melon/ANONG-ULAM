@@ -1,0 +1,32 @@
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+ b=p.chromium.launch(channel='chrome',args=['--no-sandbox'])
+ for width in [390,1280]:
+  ctx=b.new_context(viewport={'width':width,'height':840},timezone_id='Asia/Qatar',geolocation={'latitude':14.6,'longitude':121},permissions=['geolocation'])
+  t=ctx.new_page();t.set_default_timeout(8000);errs=[]
+  t.on('pageerror',lambda e:errs.append(str(e)));t.on('dialog',lambda d:d.accept())
+  t.goto('http://127.0.0.1:8766/');print(errs,t.locator('body').inner_text()[:190],t.evaluate('document.documentElement.scrollWidth'))
+  assert t.locator('meta[property="og:image"]').get_attribute("content")=="https://beans-melon.github.io/ANONG-ULAM/share.jpg"
+  assert t.evaluate("document.documentElement.scrollWidth") <= width
+  sel=t.locator('.country select')
+  assert sel.input_value()=='QA'
+  sel.select_option('detect');t.wait_for_function("document.querySelector('.country select').value==='PH'")
+  t.locator('input[type=search],input[placeholder*=Search]').first.fill('Chicken Adobo')
+  t.get_by_role('button',name='View Chicken Adobo',exact=True).click()
+  t.get_by_role('button',name='Add to meal plan',exact=True).click()
+  cart=t.locator('.basket');cart.click()
+  print(t.locator('.grocery-modal').inner_text()[-420:])
+  price=t.get_by_label('Chicken price per kg',exact=True)
+  assert price.input_value()=='199.61'
+  price.fill('205')
+  t.get_by_label('Close grocery list').click()
+  sel.select_option('QA');cart.click();assert price.input_value()=='27'
+  t.get_by_label('Close grocery list').click();sel.select_option('PH');t.reload();cart.click();assert price.input_value()=='205'
+  t.get_by_label('Close grocery list').click();t.locator('input[placeholder*=Search]').first.fill('Chicken Adobo');t.get_by_role('button',name='View Chicken Adobo',exact=True).wait_for();visible=set(t.locator('article.card .card-title').all_inner_texts())
+  assert 'Chicken Adobo' in visible
+  t.get_by_text('Weekly Plan',exact=True).click()
+  t.get_by_text('Auto-fill Week').click()
+  planned=t.locator('#au-toolkit-dialog .au-slot em').all_inner_texts()
+  assert len(planned)==21 and set(planned)<=visible, (visible,planned)
+  t.keyboard.press('Escape');t.wait_for_function("!!navigator.serviceWorker.controller");ctx.set_offline(True);t.reload();t.wait_for_selector('article.card');assert not errs,errs
+  print(width,'PASS')
