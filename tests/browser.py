@@ -1,6 +1,6 @@
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
- b=p.chromium.launch(args=['--no-sandbox'])
+ b=p.chromium.launch(channel='chrome',args=['--no-sandbox'])
  for width in [390,1280]:
   ctx=b.new_context(viewport={'width':width,'height':840},timezone_id='Asia/Qatar',geolocation={'latitude':14.6,'longitude':121},permissions=['geolocation'])
   t=ctx.new_page();t.set_default_timeout(8000);errs=[]

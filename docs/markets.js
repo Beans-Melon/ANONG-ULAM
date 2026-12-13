@@ -40,6 +40,34 @@ const Markets = (() => {
     if (/oil$|sauce$|vinegar$|^coconut (milk|cream)$/.test(name)) return ({cup:.24,tbsp:.015,tsp:.005})[unit] ?? null;
     return null;
   }
+  function qdc(country,name) {
+    return country==="QA" && /\b(pork|pig|baboy|bacon|ham|lard|tocino|longganisa|chorizo|wine|chicharon|lechon)\b/i.test(name);
+  }
+  // Approximate household measures for planning, not DA quotations.
+  const portions = {
+    "to taste": {"salt":.12,"ground black pepper":.7,"salt and pepper":.82,"salt and ground black pepper":.82,
+      "pepper":.7,"fish sauce":.5,"soy sauce":.4,"fish sauce and ground black pepper":1.2},
+    "as needed": {"oil":3.6,"cooking oil for frying":12,"cooking oil for deep frying":60,"vinegar":.75,"sugar":.9},
+    pc: {okra:2.1,"yellow onion":9.1,"long green pepper":1.5,"long green peppers":1.5,
+      "thai chili pepper":1,"chili pepper":1,"birds eye chili":1,"thumb ginger":2.4,
+      "hard boiled eggs":9,"laurel leaves":2,"string beans":2.8,"bell pepper":33,"shrimp":9.6},
+    cup: {onion:20.8,cabbage:6.3,carrot:15.6,carrots:15.6,garlic:24.3,ginger:15.36,
+      spinach:4.2,potatoes:18,"green onions":14,scallions:14,salt:11.5},
+    tsp: {peppercorn:1.61,pepper:1.61,ginger:.32},
+    tbsp: {peppercorn:4.83,ginger:.96},
+    stalk: {lemongrass:4},
+    ml: {"cane vinegar":.05,"coconut vinegar":.05,"white or cane vinegar":.05,
+      "cooking oil for frying":.12,"cooking oil for deep frying":.12,"cooking oil for sauteeing":.12,
+      "thin coconut milk":.15,"coconut cream or kakang gata":.19,"patis or fish sauce":.1,milk:.15}
+  };
+  const groups = [
+    [/^(?:skinless |boneless |whole )?chicken(?: breast| breasts| thigh| thighs| wings| drumsticks| pieces| legs| quarters)?$/, .24],
+    [/^(?:pork|pig) (?:leg|shoulder|belly|hocks?|tenderloin|ribs|ears|liver|kidney|heart|lung|fat)$/, .34],
+    [/^(?:stewing |ground )?beef(?: brisket| cubes| sirloin| chuck| shank| tenderloin| strips)?$/, .48],
+    [/^(?:scallions?|green onions?|green onion leaves|spinach|malunggay leaves|kangkong|bok choy)$/, .14],
+    [/^(?:miki|egg|rice|pancit canton|bihon|sotanghon) noodles$/, .13],
+    [/^(?:long green beans or string beans|long beans|green beans)$/, .14]
+  ];
   function quote(item, country, factor, snapshots) {
     const name=item.name.trim().toLowerCase(), u=units(name,item.unit);
     if (/^(?:(?:cold|hot|warm|lukewarm|boiling|filtered|plain) )?water(?: for boiling the meat)?$/.test(name))
@@ -48,7 +76,10 @@ const Markets = (() => {
       return {price:ph[name]*u,label:"DA NCR estimate · Dec 2026"};
     if (country==="QA" && u!==null && ["onion","potato","chicken"].includes(name) && snapshots[name])
       return {price:snapshots[name].price*1000*u,label:"Qatar snapshot estimate · Nov 2026"};
+    const portion=portions[item.unit]?.[name];
+    const group=item.unit==="g"?groups.find(([pattern])=>pattern.test(name)):null;
     const base=item.base>0 && item.priceKnown!==false ? item.base :
+      Number.isFinite(portion)?portion:group?group[1]:
       u!==null && Object.hasOwn(pantry,name) ? pantry[name]*u :
       u!==null && Object.hasOwn(ph,name) ? ph[name]*u : null;
     return base===null?null:{price:base*factor,label:country==="PH"?"Planning estimate":"Scaled estimate"};
@@ -73,6 +104,6 @@ const Markets = (() => {
       fromZone();
     },fromZone,{timeout:7000,maximumAge:300000,enableHighAccuracy:false});
   }
-  return {quote,region,detect,source};
+  return {quote,qdc,region,detect,source};
 })();
 if(typeof module!=="undefined") module.exports=Markets;

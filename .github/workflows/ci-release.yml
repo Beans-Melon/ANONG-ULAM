@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   web:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,11 +18,10 @@ jobs:
       - name: Browser regressions
         run: |
           pip install playwright==1.51.0
-          python -m playwright install chromium
           python -m http.server 8766 --bind 127.0.0.1 --directory docs >/tmp/ulam-http.log 2>&1 &
           python -u tests/browser.py
   android:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -48,7 +47,7 @@ jobs:
   web-release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [web, android]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:

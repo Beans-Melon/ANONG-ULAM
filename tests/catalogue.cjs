@@ -33,5 +33,10 @@ assert.equal(markets.region('Asia/Manila'),'PH');
 assert.equal(markets.region('Asia/Qatar'),'QA');
 assert.equal(markets.quote(ingredients.chicken,'PH',1,{}).price,.19961);
 assert.equal(markets.quote({name:'Egg',unit:'pc'},'PH',1,{}).price,8.16);
-assert.equal(markets.quote({name:'Oil',unit:'as needed'},'PH',1,{}),null);
+assert.equal(markets.quote({name:'Unknown',unit:'as needed'},'PH',1,{}),null);
 assert.equal(require('../docs/version.json').version,'v'+require('../package.json').version);
+for(const name of ['Pork belly','Pig ears','Cooking rice wine','Ham']){
+  assert(markets.qdc('QA',name));
+  assert(!markets.qdc('PH',name));
+}
+assert(!markets.qdc('QA','Pigeon peas'));

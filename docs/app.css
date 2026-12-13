@@ -227,3 +227,4 @@
   body { padding-bottom: 92px; }
   .country select { width: 64px; }
 }
+.country select { font-variant-numeric: tabular-nums; }
