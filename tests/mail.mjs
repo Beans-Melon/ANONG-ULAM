@@ -1,0 +1,32 @@
+import assert from "node:assert/strict";
+import worker from "../worker/mail.mjs";
+import {writeFileSync} from "node:fs";
+const origin="https://beans-melon.github.io";
+const env={MAIL_FROM:"market@example.test",RESEND_API_KEY:"mock",TURNSTILE_SECRET:"mock",SITEKEY:"test",MAIL_LIMIT:{limit:async()=>({success:true})}};
+const text="ANONG-ULAM • Grocery list\nPhilippines\nChicken Adobo — 4 servings\n"+"[ ] Chicken — 1 kg — ₱199.61 (Estimate)\n".repeat(99)+"\nRemaining known-price subtotal: ₱19761.39";
+let calls=0;
+global.fetch=async(url,options)=>{
+  if(url.includes("siteverify"))return Response.json({success:options.body.get("response")==="valid",hostname:"beans-melon.github.io",action:"grocery"});
+  assert.equal(url,"https://api.resend.com/emails");
+  const message=JSON.parse(options.body);
+  assert.deepEqual(message.to,["user@example.test"]);
+  assert(message.html.includes("₱199.61"));
+  const buf=Buffer.from(message.attachments[0].content,"base64");
+  assert(buf.toString().startsWith("%PDF-1.4"));
+  if(process.env.CHECK_PDF)writeFileSync(process.env.CHECK_PDF,buf);
+  calls++;
+  return Response.json({id:"mock"});
+};
+const post=async(changes={},config=env,from=origin)=>{
+  const body=JSON.stringify({text,id:crypto.randomUUID(),token:"valid",to:"user@example.test",...changes});
+  return (await worker.fetch(new Request("https://example.test/send",{method:"POST",headers:{Origin:from,"Content-Type":"application/json","Content-Length":String(Buffer.byteLength(body))},body}),config)).status;
+};
+assert.equal(await post({},{}),503);
+assert.equal(await post({},env,"https://example.com"),403);
+assert.equal(await post({to:"a@example.test,b@example.test"}),400);
+assert.equal(await post({text:text+"<script>"}),400);
+assert.equal(await post({token:"bad"}),403);
+assert.equal(await post({},{...env,MAIL_LIMIT:{limit:async()=>({success:false})}}),429);
+assert.equal(await post(),202);
+assert.equal(calls,1);
+console.log("Mail validation, rate limit, Turnstile and mocked delivery passed");
