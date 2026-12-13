@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Anong Ulam · Insights</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#173c32;font:15px system-ui;font-variant-numeric:tabular-nums}header{background:#103d32;color:#fffaea}nav,main{max-width:1180px;margin:auto;padding:0 26px}nav,.row,.pair{display:flex;align-items:center;justify-content:space-between;gap:14px}nav{height:76px}b{font: bold 26px Georgia}nav small{color:#efc577;letter-spacing:2px;margin-left:10px}button,select{font:inherit;cursor:pointer;color:inherit;padding:10px 14px;border:1px solid #c9d4ca;background:white;border-radius:10px}button{background:#174b3d;color:white;border:0}h1{font:normal clamp(32px,4vw,46px) Georgia;margin:0 0 8px;letter-spacing:-1px}h2{font-size:19px;margin:0 0 5px}p{font-size:14px;color:#586f67;margin:0;line-height:1.5}.row{margin:34px 0 24px;flex-wrap:wrap}.grid,#kpis{display:grid;gap:16px;grid-template-columns:1.7fr 1fr;margin-bottom:16px;min-width:0}#kpis{grid-template-columns:repeat(4,1fr)}article{background:white;border:1px solid #e2e5dc;border-radius:18px;padding:23px;min-width:0}strong{display:block;font-size:36px;letter-spacing:-1px;margin-top:9px}#kpis article:first-child{background:#16513f;color:white}#kpis article:first-child p{color:#d5e6db}#live{color:#d0f6be;font-size:14px}#bars{height:210px;display:flex;gap:1%;align-items:end;margin-top:18px;background:repeating-linear-gradient(to top,#eee 0 1px,transparent 1px 25%)}.bar{flex:1;background:#358066;position:relative;border-radius:5px 5px 0 0;cursor:pointer;min-height:3px}.bar:hover,.bar:focus,.bar:last-child{background:#ec9845}.axis{display:flex;justify-content:space-between;margin:10px 0;font-size:12px}.pair{margin-top:18px;font-weight:500}.track{height:7px;background:#f3f3ed;margin-top:7px;border-radius:8px;overflow:hidden}.fill{height:100%;background:#41836b;border-radius:8px}#actions .fill{background:#e89d51}.list{max-height:310px;overflow:auto}.empty{margin-top:30px;padding:24px 0;color:#687970}footer{padding:12px 0 42px}#error{color:#a23a19}summary{cursor:pointer}details{font-size:14px;margin:14px 0}td,th{padding:5px}table{width:100%;text-align:left}
+@media(max-width:760px){nav,main{padding:0 14px}nav small{display:none}.grid{grid-template-columns:1fr}#kpis{grid-template-columns:1fr 1fr}article{padding:15px}.grid,#kpis{gap:10px}b{font-size:21px}.row{margin-top:22px}strong{font-size:30px}}
+</style>
+<header><nav><div><b>Anong Ulam?</b><small>INSIGHTS</small></div><span id="live">Connecting…</span></nav></header>
+<main><div class="row"><div><h1>Website activity</h1><p id="stamp">Doha time · Updated every minute</p></div><div><select id="days" aria-label="Date range"><option value="1">Today</option><option selected value="7">Last 7 days</option><option value="30">Last 30 days</option></select> <button id="refresh">Refresh</button></div></div>
+<p id="error" role="alert"></p><div id="kpis"></div>
+<div class="grid"><article><h2>Visit trends</h2><p id="detail"></p><div id="bars"></div><div class="axis" id="axis"></div><details><summary>View exact counts</summary><table><thead><tr><th>Period</th><th>Visits</th><th>Browsers</th><th>Views</th></tr></thead><tbody id="rows"></tbody></table></details></article>
+<article><h2>Countries</h2><p>Visits by approximate network location</p><div class="list" id="geo"></div></article>
+<article><h2>What visitors tapped</h2><p>Actions can repeat within a visit.</p><div id="actions"></div></article>
+<article><h2>Traffic sources</h2><p>Referrer or recognized in-app browser</p><div id="sources"></div></article></div>
+<footer><p>Only opted-in web traffic is counted. A browser can represent multiple people, and one person can use several browsers. Messenger may appear as direct or unknown. Visits restart after 30 minutes of inactivity. Active browsers sent a signal in the past five minutes.</p><details><summary>How to read these figures</summary><p>Visits and actions are grouped by visit start in Doha time. Browser IDs rotate after 30 days. Views include reloads. Country is approximate and can reflect VPNs. PDF taps indicate requests, not confirmed saves. No Android app activity is included.</p></details></footer></main>
+<script>
+const el=id=>document.getElementById(id),fmt=n=>Number(n||0).toLocaleString('en-US'),region=new Intl.DisplayNames(['en'],{type:'region'});
+function list(id,items,total){
+ el(id).innerHTML=items.length?items.map(([name,n])=>'<div class="pair"><span>'+name+'</span><span>'+fmt(n)+(total?' · '+Math.round(n/total*100)+'%':'')+'</span></div><div class="track"><div class="fill" style="width:'+100*n/(total||Math.max(1,...items.map(i=>i[1])))+'%"></div></div>').join(''):'<div class="empty">Waiting for the first visit</div>';
+}
+function render(d){
+ const t=d.totals;
+ el('live').textContent='●  '+fmt(d.live)+' active now';
+ el('stamp').textContent='Updated '+new Date(d.now*1000).toLocaleString('en-GB',{timeZone:'Asia/Qatar',hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})+' · Doha time';
+ el('kpis').innerHTML=[['Unique browsers',t.people],['Visits',t.visits],['Page views',t.views],['PDF requests',t.pdf]].map(([k,v])=>'<article><p>'+k+'</p><strong>'+fmt(v)+'</strong></article>').join('');
+ list('geo',d.countries.map(x=>[x.label==='XX'?'Unknown':region.of(x.label),x.visits]),t.visits);
+ list('sources',d.sources.map(x=>[x.label,x.visits]),t.visits);
+ list('actions',[['Recipe opens',t.recipes],['YouTube links',t.youtube],['Add to meal plan',t.adds],['Grocery list opens',t.basket],['Download PDF',t.pdf]].map(([k,v])=>[k,v||0]));
+ const hourly=d.days===1, count=hourly?Math.floor((d.now-d.start)/3600)+1:d.days;
+ const data=Array.from({length:count},(_,i)=>{
+ const date=new Date((d.start+10800+i*(hourly?3600:86400))*1000);
+ const key=hourly?date.toISOString().slice(11,13):date.toISOString().slice(0,10);
+ return {label:hourly?key+':00':date.toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}),visits:0,people:0,views:0,...d.series.find(x=>x.slot===key)}});
+ const max=Math.max(1,...data.map(x=>x.visits));
+ el('bars').replaceChildren();
+ data.forEach(x=>{const bar=document.createElement('div');bar.className='bar';bar.tabIndex=0;bar.style.height=100*x.visits/max+'%';bar.title=x.label+' · '+x.visits+' visits · '+x.people+' browsers';bar.setAttribute('aria-label',bar.title);bar.onfocus=bar.onmouseenter=bar.onclick=()=>el('detail').textContent=bar.title;el('bars').append(bar)});
+ el('detail').textContent=t.visits?el('bars').lastChild.title:'No visits recorded in this period';
+ el('axis').innerHTML='<span>'+data[0].label+'</span><span>Peak '+max*(t.visits? ' visits':' (scale)')+'</span><span>'+data.at(-1).label+'</span>';
+ el('rows').innerHTML=data.map(x=>'<tr><td>'+x.label+'</td><td>'+x.visits+'</td><td>'+x.people+'</td><td>'+x.views+'</td></tr>').join('');
+}
+async function update(){
+ const days=el('days').value;
+ try{const res=await fetch('?days='+days,{cache:'no-store'});if(!res.ok)throw Error();const d=await res.json();if(days===el('days').value){render(d);el('error').textContent=''}}
+ catch{el('error').textContent='Report unavailable. Reload the page to sign in again.';el('live').textContent='Offline'}
+}
+el('days').onchange=el('refresh').onclick=update;update();setInterval(()=>{if(!document.hidden)update()},60000)
+</script></html>

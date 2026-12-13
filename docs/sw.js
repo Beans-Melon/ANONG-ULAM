@@ -1,4 +1,4 @@
-const SHELL_CACHE = "anong-ulam-shell-v0112-pdf";
+const SHELL_CACHE = "anong-ulam-shell-v0112-insights";
 const IMAGE_CACHE = "anong-ulam-images-v1";
 
 const SHELL_ASSETS = [
@@ -13,6 +13,7 @@ const SHELL_ASSETS = [
   "./delivery.js?v=1",
   "./grocery-pdf.js",
   "./app.js?v=11",
+  "./insights.js",
   "./manifest.webmanifest",
 ];
 
