@@ -1,6 +1,6 @@
 {
   "name": "anong-ulam",
-  "version": "0.11.0",
+  "version": "0.11.1",
   "private": true,
   "description": "Anong Ulam — Filipino dish browser, meal planner, and grocery list app",
   "scripts": {

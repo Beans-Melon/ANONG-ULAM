@@ -19,6 +19,18 @@ with sync_playwright() as p:
   price=t.get_by_label('Chicken price per kg',exact=True)
   assert price.input_value()=='199.61'
   price.fill('205')
+  with t.expect_download() as event:
+   t.get_by_role("button", name="Download grocery list",exact=True).click()
+  file=event.value
+  assert file.suggested_filename=="ANONG-ULAM-groceries.txt"
+  data=file.path().read_text(encoding="utf-8")
+  assert all(part in data for part in ["Chicken Adobo","servings","Philippines","₱","[ ] Chicken","Remaining known-price subtotal"]),data
+  assert t.locator(".grocery-total strong").inner_text() in data
+  t.evaluate("Object.defineProperty(navigator,'clipboard',{value:undefined,configurable:true})")
+  t.get_by_role("button",name="Copy list",exact=True).click()
+  fallback=t.get_by_role("dialog",name="Copy grocery list")
+  assert fallback.locator("textarea").input_value()==data
+  fallback.get_by_role("button",name="Close",exact=True).click()
   t.get_by_label('Close grocery list').click()
   sel.select_option('QA');cart.click();assert price.input_value()=='27'
   t.get_by_label('Close grocery list').click();sel.select_option('PH');t.reload();cart.click();assert price.input_value()=='205'
