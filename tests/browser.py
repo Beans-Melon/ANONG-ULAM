@@ -31,6 +31,20 @@ with sync_playwright() as p:
   fallback=t.get_by_role("dialog",name="Copy grocery list")
   assert fallback.locator("textarea").input_value()==data
   fallback.get_by_role("button",name="Close",exact=True).click()
+  t.route("https://anong-ulam-mail.vlmilan24.workers.dev/**",lambda route:route.fulfill(json={"sitekey":None},headers={"Access-Control-Allow-Origin":"*"}))
+  t.get_by_role("button",name="Email list",exact=True).click()
+  mail=t.get_by_role("dialog",name="Email grocery list")
+  assert mail.get_by_label("Grocery list preview").input_value()==data
+  mail.get_by_label("Recipient email").fill("wrong")
+  mail.locator(".send").click()
+  assert not mail.locator("input").evaluate("(input)=>input.checkValidity()")
+  mail.get_by_role("button",name="Copy list").click()
+  assert mail.locator("textarea").is_visible()
+  mail.get_by_role("button",name="Close",exact=True).click()
+  t.evaluate("Object.defineProperty(navigator,'share',{value:undefined,configurable:true})")
+  t.get_by_role("button",name="Share list",exact=True).click()
+  assert fallback.locator("textarea").input_value()==data
+  fallback.get_by_role("button",name="Close",exact=True).click()
   t.get_by_label('Close grocery list').click()
   sel.select_option('QA');cart.click();assert price.input_value()=='27'
   t.get_by_label('Close grocery list').click();sel.select_option('PH');t.reload();cart.click();assert price.input_value()=='205'
