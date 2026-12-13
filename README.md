@@ -36,7 +36,7 @@ Estimates lang ang presyo. Ang **Known-price subtotal** ay para lang sa mga sang
 
 ### Paano ipapadala sa kasama mong mamimili?
 
-Buksan ang basket at piliin ang **Copy list** para i-paste sa Messenger. Para may kopya ka kahit walang internet, piliin ang **Download grocery list**. Hanapin ang `ANONG-ULAM-groceries.txt` sa Downloads.
+Buksan ang basket at piliin ang **Copy list** para i-paste sa Messenger. Para may kopya ka kahit walang internet, piliin ang **Download PDF**. Hanapin ang `ANONG-ULAM-groceries.pdf` sa Downloads. Kung naka-block ang download sa Messenger, subukan ang **Share PDF** kung available sa phone mo.
 
 Sa browser na ginamit mo naka-save ang meal plan at preferences mo. Kung ibang device ang gagamitin mo sa palengke, ipadala muna roon ang listahan.
 

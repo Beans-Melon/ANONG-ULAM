@@ -20,16 +20,19 @@ with sync_playwright() as p:
   assert price.input_value()=='199.61'
   price.fill('205')
   with t.expect_download() as event:
-   t.get_by_role("button", name="Download grocery list",exact=True).click()
+   t.get_by_role("button", name="Download PDF",exact=True).click()
   file=event.value
-  assert file.suggested_filename=="ANONG-ULAM-groceries.txt"
-  data=file.path().read_text(encoding="utf-8")
-  assert all(part in data for part in ["Chicken Adobo","servings","Philippines","₱","[ ] Chicken","Remaining known-price subtotal"]),data
-  assert t.locator(".grocery-total strong").inner_text() in data
+  assert file.suggested_filename=="ANONG-ULAM-groceries.pdf"
+  pdf=file.path().read_bytes()
+  assert pdf.startswith(b"%PDF-1.4") and pdf.rstrip().endswith(b"%%EOF")
+  assert b"/Subtype /Image" in pdf
   t.evaluate("Object.defineProperty(navigator,'clipboard',{value:undefined,configurable:true})")
   t.get_by_role("button",name="Copy list",exact=True).click()
   fallback=t.get_by_role("dialog",name="Copy grocery list")
-  assert fallback.locator("textarea").input_value()==data
+  data=fallback.locator("textarea").input_value()
+  assert all(part in data for part in ["Chicken Adobo","servings","Philippines","₱","[ ] Chicken","Remaining known-price subtotal"]),data
+  assert t.locator(".grocery-total strong").inner_text() in data
+
   fallback.get_by_role("button",name="Close",exact=True).click()
   t.route("https://anong-ulam-mail.vlmilan24.workers.dev/**",lambda route:route.fulfill(json={"sitekey":None},headers={"Access-Control-Allow-Origin":"*"}))
   t.get_by_role("button",name="Email list",exact=True).click()
