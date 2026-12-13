@@ -1,6 +1,6 @@
 (() => {
   const DEFAULT_CONFIG = {
-    currentVersion: "v0.11.0",
+    currentVersion: "v0.11.1",
     checkIntervalMs: 6 * 60 * 60 * 1000, // 6 hours
   };
 

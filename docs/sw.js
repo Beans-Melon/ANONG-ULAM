@@ -1,4 +1,4 @@
-const SHELL_CACHE = "anong-ulam-shell-v0110";
+const SHELL_CACHE = "anong-ulam-shell-v0111";
 const IMAGE_CACHE = "anong-ulam-images-v1";
 
 const SHELL_ASSETS = [
@@ -8,9 +8,9 @@ const SHELL_ASSETS = [
   "./markets.js",
   "./icon.png",
   "./app-icon.png",
-  "./updater.js?v=1",
+  "./updater.js?v=2",
   "./enhancements.js?v=1",
-  "./app.js?v=8",
+  "./app.js?v=9",
   "./manifest.webmanifest",
 ];
 
