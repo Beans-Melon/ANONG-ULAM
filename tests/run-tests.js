@@ -6,7 +6,7 @@ const path = require("path");
 const {
   AnongUlamUpdater,
   compareSemver,
-  extractExpectedSha256,
+
 } = require("../docs/updater.js");
 
 const {
@@ -24,54 +24,12 @@ const {
   assert.strictEqual(manifest.short_name, "Anong Ulam");
   assert.strictEqual(manifest.display, "standalone");
 
-  // 2. Updater semver & SHA-256 tests
+  // 2. Updater web version tests
   assert.strictEqual(compareSemver("v0.10.6", "v0.10.5"), 1);
   assert.strictEqual(compareSemver("v0.10.5", "v0.10.5"), 0);
   assert.strictEqual(compareSemver("v1.0.0", "v1.0.0-beta.1"), 1);
 
-  const payload = Buffer.from("anong-ulam-release-binary");
-  const expectedHash = crypto.createHash("sha256").update(payload).digest("hex");
-  assert.strictEqual(extractExpectedSha256({ digest: `sha256:${expectedHash}` }), expectedHash);
-
-  global.fetch = async (url) => {
-    if (url.includes("/releases/latest")) {
-      return {
-        ok: true,
-        status: 200,
-        headers: new Map(),
-        json: async () => ({
-          tag_name: "v0.11.0",
-          name: "Anong Ulam v0.11.0",
-          assets: [
-            {
-              name: "ANONG-ULAM-v0.11.0-signed.apk",
-              size: payload.length,
-              digest: `sha256:${expectedHash}`,
-              browser_download_url: "https://example.test/ANONG-ULAM-v0.11.0-signed.apk",
-            },
-          ],
-        }),
-      };
-    }
-    return {
-      ok: true,
-      status: 200,
-      headers: { get: () => String(payload.length) },
-      body: {
-        getReader: () => {
-          let sent = false;
-          return {
-            read: async () => {
-              if (sent) return { done: true };
-              sent = true;
-              return { done: false, value: new Uint8Array(payload) };
-            },
-          };
-        },
-      },
-    };
-  };
-
+  global.fetch = async () => ({ok:true,json:async()=>({version:"v0.11.0"})});
   const updater = new AnongUlamUpdater({ currentVersion: "v0.10.5" });
   const check = await updater.checkForUpdates();
   assert.strictEqual(check.status, "available");

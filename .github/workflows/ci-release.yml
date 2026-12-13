@@ -15,6 +15,12 @@ jobs:
         with:
           node-version: '22'
       - run: npm run verify
+      - name: Browser regressions
+        run: |
+          pip install playwright==1.51.0
+          python -m playwright install chromium
+          python -m http.server 8766 --bind 127.0.0.1 --directory docs >/tmp/ulam-http.log 2>&1 &
+          python -u tests/browser.py
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 20

@@ -108,43 +108,31 @@
     let pantryItems = loadJson(PANTRY_STORAGE_KEY, []);
     let weeklyPlan = loadJson(WEEKLY_STORAGE_KEY, {});
 
+    function escapeText(value) {
+      return String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+    }
     function getDishCards() {
-      return Array.from(document.querySelectorAll("article, .dish-card, [data-dish-card]"));
+      return Array.from(document.querySelectorAll("article.card"));
     }
 
     function getDishTitles() {
-      const cards = getDishCards();
+      const cards = getDishCards().filter(card=>card.style.display!=="none");
       const titles = cards
         .map((c) => {
-          const h = c.querySelector("h2, h3, .dish-title");
+          const h = c.querySelector(".card-title, h2, h3, .dish-title");
           return h ? h.textContent.trim() : "";
         })
         .filter(Boolean);
-      return titles.length > 0
-        ? titles
-        : [
-            "Chicken Adobo",
-            "Sinigang na Baboy",
-            "Chicken Tinola",
-            "Kare-Kare",
-            "Beef Caldereta",
-            "Ginataang Manok",
-            "Pinakbet",
-            "Bangus Sisig",
-            "Tapsilog",
-            "Arroz Caldo",
-            "Tortang Talong",
-            "Bistek Tagalog",
-          ];
+      return titles;
     }
 
     function applyCardFilters() {
       const cards = getDishCards();
       cards.forEach((card) => {
-        const text = card.textContent || "";
+        const text = card.textContent+" "+card.dataset.ingredients;
         const hidePork = filterPorkFree && !isPorkFreeDish(text);
-        const mins = extractMinutes(text);
-        const hideQuick = filterQuick && mins !== null && mins > 30;
+        const mins = Number(card.dataset.minutes);
+        const hideQuick = filterQuick && (!mins || mins > 30);
         card.style.display = hidePork || hideQuick ? "none" : "";
       });
     }
@@ -153,7 +141,7 @@
     bar.id = "au-toolkit";
     bar.className = "au-toolkit";
     bar.innerHTML = `
-      <button type="button" class="au-pill" data-action="pork-free" aria-pressed="false">Pork-free</button>
+      <button type="button" class="au-pill" data-action="pork-free" aria-pressed="false">Hide pork</button>
       <button type="button" class="au-pill" data-action="quick" aria-pressed="false">≤30m</button>
       <button type="button" class="au-pill" data-action="pantry">Pantry</button>
       <button type="button" class="au-pill" data-action="calendar">Weekly Plan</button>
@@ -182,8 +170,8 @@
 
     function openPantryModal() {
       const dishes = getDishCards().map((c) => ({
-        name: (c.querySelector("h2, h3") || {}).textContent?.trim() || "Dish",
-        text: c.textContent || "",
+        name: (c.querySelector(".card-title, h2, h3") || {}).textContent?.trim() || "Dish",
+        text: c.dataset.ingredients || "",
       }));
       const ranked = rankByPantry(dishes, pantryItems).slice(0, 8);
 
@@ -208,7 +196,7 @@
               : ranked
                   .map(
                     (d) =>
-                      `<div class="au-result-row"><strong>${d.name}</strong><span>${d.matchCount} match${d.matchCount > 1 ? "es" : ""}</span></div>`
+                      `<div class="au-result-row"><strong>${escapeText(d.name)}</strong><span>${d.matchCount} match${d.matchCount > 1 ? "es" : ""}</span></div>`
                   )
                   .join("")
           }
@@ -232,7 +220,7 @@
             const entry = weeklyPlan[day] || {};
             return `<div class="au-day-card">
               <strong>${day}</strong>
-              ${SLOTS.map((slot) => `<div class="au-slot"><span>${slot}</span><em>${entry[slot] || "—"}</em></div>`).join("")}
+              ${SLOTS.map((slot) => `<div class="au-slot"><span>${slot}</span><em>${escapeText(entry[slot] || "—")}</em></div>`).join("")}
             </div>`;
           }).join("")}
         </div>
@@ -250,7 +238,7 @@
         btn.setAttribute("aria-pressed", String(filterPorkFree));
         btn.classList.toggle("active", filterPorkFree);
         applyCardFilters();
-        showToast(filterPorkFree ? "Pork-free / Halal filter ON" : "Pork-free filter OFF");
+        showToast(filterPorkFree ? "Pork keywords hidden · verify ingredients" : "Pork-free filter OFF");
       } else if (action === "quick") {
         filterQuick = !filterQuick;
         btn.setAttribute("aria-pressed", String(filterQuick));
@@ -267,10 +255,11 @@
             ? formatWeeklyShareText(weeklyPlan)
             : "ANONG ULAM • Check out my meal plan and grocery list!";
         try {
+          const link = "https://beans-melon.github.io/ANONG-ULAM/";
           if (navigator.share) {
-            await navigator.share({ title: "Anong Ulam Meal Plan", text });
+            await navigator.share({ title: "Anong Ulam Meal Plan", text, url:link });
           } else if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(text);
+            await navigator.clipboard.writeText(text+"\n"+link);
             showToast("Meal plan copied for WhatsApp / SMS!");
           }
         } catch {

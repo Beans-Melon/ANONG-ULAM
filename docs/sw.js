@@ -1,13 +1,16 @@
-const SHELL_CACHE = "anong-ulam-shell-v1";
+const SHELL_CACHE = "anong-ulam-shell-v0110";
 const IMAGE_CACHE = "anong-ulam-images-v1";
 
 const SHELL_ASSETS = [
   "./",
   "./index.html",
-  "./app.css?v=6",
+  "./app.css?v=7",
+  "./markets.js",
+  "./icon.png",
+  "./app-icon.png",
   "./updater.js?v=1",
   "./enhancements.js?v=1",
-  "./app.js?v=7",
+  "./app.js?v=8",
   "./manifest.webmanifest",
 ];
 
@@ -27,7 +30,7 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((k) => k !== SHELL_CACHE && k !== IMAGE_CACHE && !k.startsWith("anong-ulam-update-"))
+            .filter((k) => k.startsWith("anong-ulam-shell-") && k !== SHELL_CACHE)
             .map((k) => caches.delete(k))
         )
       )
@@ -47,7 +50,7 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   // Never intercept GitHub API or cross-origin release downloads
-  if (url.origin !== self.location.origin) return;
+  if (!url.href.startsWith(self.registration.scope)) return;
 
   // Dish images: cache-first with background refresh
   if (url.pathname.includes("/food/")) {
@@ -56,11 +59,11 @@ self.addEventListener("fetch", (event) => {
         const cached = await cache.match(request);
         const fetchPromise = fetch(request)
           .then((res) => {
-            if (res && res.ok) cache.put(request, res.clone());
+            if (res && res.ok) return cache.put(request, res.clone()).then(()=>res);
             return res;
           })
           .catch(() => cached);
-        return cached || fetchPromise;
+        return cached || (await fetchPromise) || Response.error();
       })
     );
     return;
@@ -76,6 +79,6 @@ self.addEventListener("fetch", (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(request).then((hit) => hit || caches.match("./index.html")))
+      .catch(() => caches.match(request).then((hit) => hit || (request.mode === "navigate" ? caches.match("./index.html") : Response.error())))
   );
 });

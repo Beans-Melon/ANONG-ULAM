@@ -8,13 +8,17 @@
   "background_color": "#0e1014",
   "theme_color": "#0e1014",
   "orientation": "portrait-primary",
-  "categories": ["food", "lifestyle", "utilities"],
+  "categories": [
+    "food",
+    "lifestyle",
+    "utilities"
+  ],
   "icons": [
     {
-      "src": "./food/ai-dish-1.webp",
+      "src": "./app-icon.png",
       "sizes": "512x512",
-      "type": "image/webp",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
