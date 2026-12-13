@@ -3,7 +3,7 @@
   const PANTRY_STORAGE_KEY = "anong-ulam-pantry-v1";
   const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const SLOTS = ["Breakfast", "Lunch", "Dinner"];
-  const PORK_PATTERN = /\b(pork|baboy|lechon|sisig|bacon|ham|longganisa|tocino|dinuguan|liempo|pata|bagnet|chicharon|chorizo|lard|bicol express)\b/i;
+  const PORK_PATTERN = /\b(pork|pig|baboy|lechon|sisig|bacon|ham|longganisa|tocino|dinuguan|liempo|pata|bagnet|chicharon|chorizo|lard|bicol express)\b/i;
 
   const DEFAULT_PANTRY_STAPLES = [
     "chicken",
@@ -169,7 +169,7 @@
     }
 
     function openPantryModal() {
-      const dishes = getDishCards().map((c) => ({
+      const dishes = getDishCards().filter(card=>card.style.display!=="none").map((c) => ({
         name: (c.querySelector(".card-title, h2, h3") || {}).textContent?.trim() || "Dish",
         text: c.dataset.ingredients || "",
       }));

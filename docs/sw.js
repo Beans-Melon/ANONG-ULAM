@@ -50,7 +50,7 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   // Never intercept GitHub API or cross-origin release downloads
-  if (!url.href.startsWith(self.registration.scope)) return;
+  if (!url.href.startsWith(self.registration.scope) || url.pathname.endsWith("/version.json")) return;
 
   // Dish images: cache-first with background refresh
   if (url.pathname.includes("/food/")) {
