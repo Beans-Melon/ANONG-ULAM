@@ -7,8 +7,13 @@ const app = fs.readFileSync('docs/app.js','utf8');
 const catalogue = app.slice(app.indexOf('var Cd=')+7,app.indexOf(';var Rb='));
 const {recipes,ingredients}=vm.runInNewContext('('+catalogue+')',{}, {timeout:3000});
 const ids=new Set(), hashes=new Set(), keys=new Set();
-assert.equal(recipes.length,300);
-for(const dish of recipes){
+const main=recipes.filter(d=>d.category!=='Tipid Hack'), tipid=recipes.filter(d=>d.category==='Tipid Hack');
+assert.equal(main.length,300,'main catalogue stays 300');
+assert.equal(tipid.length,60,'Tipid Hack separate category');
+assert(app.includes('p==="All dishes"&&d.category!=="Tipid Hack"'),'All dishes excludes Tipid Hack');
+for(const dish of tipid){ assert(dish.steps.length>=3&&!dish.steps.join(' ').includes('traditional method'),dish.name);
+  for(const i of dish.ingredients) assert(i.qty>0&&i.label&&i.sourceAmount&&ingredients[i.key],dish.name); }
+for(const dish of main){
   assert(!ids.has(dish.id)); ids.add(dish.id);
   assert(/^\.\/food\/[\w-]+\.(jpg|webp)$/.test(dish.image));
   const file=fs.readFileSync('docs/'+dish.image);
