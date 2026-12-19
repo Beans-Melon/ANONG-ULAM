@@ -213,3 +213,21 @@
   .country select { width: 64px; }
 }
 .country select { font-variant-numeric: tabular-nums; }
+
+/* Tipid Hacks entry — uniform with the rest of the UI (no glow/highlight) */
+.tipid-new-btn{margin-left:10px}
+@media (max-width:640px){.tipid-new-btn{margin-left:0;margin-top:10px}}
+
+/* Category chips: clearly visible buttons, uniform style (no glow) */
+.chips button{background:#fff;border:1px solid var(--line);color:#4b574d;font-size:11px;font-weight:600;padding:9px 12px;min-height:36px}
+.chips button:hover{background:#eeefe8}
+.chips .active{background:var(--green);border-color:var(--green);color:#fff}
+[data-theme=dark] .chips button{background:#1d2820;color:#cfdcc9}
+[data-theme=dark] .chips .active{background:#326448;border-color:#326448;color:#fff}
+
+/* Tipid Hacks separate view: clear back bar, old UI style, no glow */
+.tipid-backbar{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#eeeee4;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 18px}
+.tipid-backbar span{font-size:12px;font-weight:600;color:#4b574d}
+[data-theme=dark] .tipid-backbar{background:#1d2820}
+[data-theme=dark] .tipid-backbar span{color:#cfdcc9}
+@media(max-width:640px){.tipid-backbar{flex-direction:column;align-items:stretch;text-align:center}}
