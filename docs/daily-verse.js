@@ -21,9 +21,13 @@
 
   function verseForToday(now) {
     var d = now || new Date();
-    var start = new Date(d.getFullYear(), 0, 0);
-    var day = Math.floor((d - start) / 86400000);
-    return VERSES[day % VERSES.length];
+    // Continuous epoch-day count (local calendar date), so the verse
+    // changes every day with no repeat/backwards jump at New Year and
+    // no DST drift. +1 offset preserves the Dec 19, 2026 verse.
+    var day = Math.floor(
+      Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000
+    );
+    return VERSES[(day + 1) % VERSES.length];
   }
 
   function makeVerse(extraClass) {
@@ -65,8 +69,32 @@
     return done;
   }
 
+  function refreshVerses() {
+    var v = verseForToday();
+    var nodes = document.querySelectorAll(".daily-verse");
+    for (var i = 0; i < nodes.length; i++) {
+      var q = nodes[i].querySelector(".daily-verse-text");
+      var ref = nodes[i].querySelector(".daily-verse-ref");
+      if (q) q.textContent = "\u201C" + v[0] + "\u201D";
+      if (ref) ref.textContent = v[1];
+    }
+  }
+
+  function scheduleMidnightRefresh() {
+    var now = new Date();
+    var next = new Date(
+      now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 5
+    );
+    setTimeout(function () {
+      refreshVerses();
+      mount();
+      scheduleMidnightRefresh();
+    }, next - now);
+  }
+
   function init() {
     mount();
+    scheduleMidnightRefresh();
     // Keep watching: the app re-renders the catalog on category switch,
     // which can drop the manually inserted list verse.
     var root = document.getElementById("root") || document.body;
