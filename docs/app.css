@@ -231,3 +231,11 @@
 [data-theme=dark] .tipid-backbar{background:#1d2820}
 [data-theme=dark] .tipid-backbar span{color:#cfdcc9}
 @media(max-width:640px){.tipid-backbar{flex-direction:column;align-items:stretch;text-align:center}}
+
+/* Discreet daily Bible verse under hero buttons */
+.daily-verse{margin:18px 0 0;max-width:560px;font-family:Playfair Display,Georgia,serif;font-style:italic;font-size:15px;line-height:1.7;color:#5f7057}
+.daily-verse-ref{font-family:DM Sans,Arial,sans-serif;font-style:normal;font-size:10px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#9aa78f;white-space:nowrap}
+.daily-verse+.hero-foot{margin-top:14px}
+[data-theme=dark] .daily-verse{color:#d3e2cb}
+[data-theme=dark] .daily-verse-ref{color:#a9bfa0}
+.daily-verse-list{margin:0 0 20px;max-width:680px}

@@ -28,12 +28,13 @@
       try {
         theme = localStorage.getItem("anong-ulam-theme");
       } catch {}
+      // Dark by default; only an explicit saved choice overrides it.
       document.documentElement.dataset.theme =
-        theme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        theme === "light" || theme === "dark" ? theme : "dark";
     </script>
     <meta name="theme-color" content="#0e1014">
     <link rel="manifest" href="./manifest.webmanifest">
-    <link rel="stylesheet" href="./app.css?v=12">
+    <link rel="stylesheet" href="./app.css?v=14">
     <script defer src="./markets.js"></script>
     <script defer src="./updater.js?v=3"></script>
     <script defer src="./enhancements.js?v=2"></script>
@@ -41,6 +42,7 @@
     <script defer src="./grocery-pdf.js"></script>
     <script defer src="./app.js?v=16"></script>
     <script defer src="./insights.js"></script>
+    <script defer src="./daily-verse.js?v=2"></script>
     <script>
       if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
         window.addEventListener("load", () => {
