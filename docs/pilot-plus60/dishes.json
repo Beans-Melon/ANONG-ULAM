@@ -1,6 +1,6 @@
 {
  "pilot": "Tipid Hack +60",
- "status": "Corrected copy 2026-12-20 strict tipid audit — pending Vince approval, live untouched",
+ "status": "Corrected Tipid 60 published live 2026-12-20 (PR #8, squash 49978e6) — strict tipid audit, Vince approved",
  "count": 60,
  "dishes": [
   {
